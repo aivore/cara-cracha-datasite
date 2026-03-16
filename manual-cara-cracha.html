@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Cara Crachá - Vinculação RFID | iTAG Alert 2.0</title>
+    <style>
+        :root {
+            --primary-color: #1a5276;
+            --secondary-color: #2980b9;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-bg: #f8f9fa;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding-top: 70px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-left: 280px;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: white;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+            z-index: 1001;
+            overflow: hidden;
+            padding: 20px 15px;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Custom Scrollbar - Discreto */
+        .sidebar-nav::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.12);
+            border-radius: 10px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-thumb:hover {
+            background: rgba(0,0,0,0.2);
+        }
+
+        /* Firefox scrollbar */
+        .sidebar-nav {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(0,0,0,0.12) transparent;
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light-bg);
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo h3 {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-logo span {
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .sidebar h4 {
+            color: var(--primary-color);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-left: 10px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            color: #555;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .sidebar a:hover {
+            background: var(--light-bg);
+            color: var(--primary-color);
+            transform: translateX(5px);
+        }
+
+        .sidebar a.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background: #eee;
+            margin: 15px 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar-video-section {
+            padding-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-video-section h4 {
+            margin-bottom: 12px;
+        }
+
+        .sidebar .video-btn-sidebar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background: linear-gradient(135deg, var(--accent-color), #c0392b);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            width: 100%;
+            margin-bottom: 6px;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .sidebar .video-btn-sidebar:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer p {
+            font-size: 0.7rem;
+            color: #999;
+        }
+
+        /* Mobile Navigation Bar */
+        .mobile-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .mobile-navbar .logo {
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mobile-navbar .logo img {
+            height: 35px;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 5px;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            width: 28px;
+            height: 3px;
+            background: white;
+            margin: 3px 0;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+        /* Mobile Menu Overlay */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 85%;
+            max-width: 320px;
+            height: 100vh;
+            background: white;
+            z-index: 999;
+            transition: left 0.3s ease;
+            overflow-y: auto;
+            padding-top: 80px;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.2);
+        }
+
+        .mobile-menu.active {
+            left: 0;
+        }
+
+        .mobile-menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .mobile-menu ul {
+            list-style: none;
+            padding: 20px;
+        }
+
+        .mobile-menu li {
+            margin-bottom: 5px;
+        }
+
+        .mobile-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 20px;
+            color: var(--primary-color);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .mobile-menu a:hover,
+        .mobile-menu a.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .mobile-menu .menu-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 10px;
+        }
+
+        .mobile-menu .menu-header h3 {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .mobile-menu .video-section {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            margin-top: 10px;
+        }
+
+        .mobile-menu .video-section h4 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        .mobile-menu .video-btn-small {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: linear-gradient(135deg, var(--accent-color), #c0392b);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            width: 100%;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu .video-btn-small:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 0 0 30px 30px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            margin-left: 260px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        header .version-info {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        header .version-info span {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Desktop Navigation - Removido, usando sidebar */
+        .desktop-nav {
+            display: none;
+        }
+
+        /* Video Button Styles */
+        .video-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, var(--accent-color), #c0392b);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+            margin-top: 20px;
+        }
+
+        .video-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+        }
+
+        .video-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .video-btn .play-icon {
+            width: 35px;
+            height: 35px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .video-btn-container {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(to right, #fff5f5, #ffffff);
+            border-radius: 15px;
+            margin-top: 25px;
+            border: 2px dashed var(--accent-color);
+        }
+
+        .video-btn-container p {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow: hidden;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 0;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            background: #000;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-info {
+            padding: 20px 25px;
+            background: var(--light-bg);
+        }
+
+        .video-info p {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+
+        .video-info .external-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: var(--secondary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .video-info .external-link:hover {
+            background: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Screenshot/Image Styles */
+        .screenshot-container {
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .screenshot-wrapper {
+            display: inline-block;
+            background: white;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            max-width: 100%;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .screenshot-wrapper:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+
+        .screenshot-wrapper img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            display: block;
+            cursor: zoom-in;
+            transition: opacity 0.3s ease;
+        }
+
+        .screenshot-wrapper img:hover {
+            opacity: 0.9;
+        }
+
+        /* Image Zoom Modal */
+        .image-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 3000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            cursor: zoom-out;
+        }
+
+        .image-modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .image-modal-content {
+            max-width: 95%;
+            max-height: 90vh;
+            position: relative;
+            animation: zoomIn 0.3s ease;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .image-modal-content img {
+            max-width: 100%;
+            max-height: 85vh;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .image-modal-close {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .image-modal-close:hover {
+            background: var(--accent-color);
+            transform: rotate(90deg);
+        }
+
+        .image-modal-caption {
+            position: absolute;
+            bottom: -45px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: white;
+            font-size: 0.95rem;
+            padding: 10px;
+        }
+
+        .zoom-hint {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .screenshot-wrapper:hover .zoom-hint {
+            opacity: 1;
+        }
+
+        .screenshot-wrapper.phone-frame {
+            background: linear-gradient(145deg, #2c3e50, #1a252f);
+            padding: 20px 12px;
+            border-radius: 35px;
+            position: relative;
+        }
+
+        .screenshot-wrapper.phone-frame::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 6px;
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+
+        .screenshot-wrapper.phone-frame img {
+            border-radius: 8px;
+            max-width: 280px;
+        }
+
+        .screenshot-wrapper.desktop-frame {
+            background: linear-gradient(145deg, #34495e, #2c3e50);
+            padding: 25px 15px 15px;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .screenshot-wrapper.desktop-frame::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            width: 50px;
+            height: 8px;
+            background: linear-gradient(to right, #e74c3c 33%, #f1c40f 33% 66%, #27ae60 66%);
+            border-radius: 10px;
+        }
+
+        .screenshot-wrapper.desktop-frame img {
+            border-radius: 5px;
+            max-width: 600px;
+        }
+
+        .screenshot-caption {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #666;
+            font-style: italic;
+        }
+
+        .screenshot-caption strong {
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .screenshot-wrapper.phone-frame img {
+                max-width: 220px;
+            }
+
+            .screenshot-wrapper.desktop-frame img {
+                max-width: 100%;
+            }
+
+            .screenshot-wrapper {
+                padding: 10px;
+            }
+
+            .screenshot-wrapper.phone-frame {
+                padding: 15px 10px;
+            }
+        }
+
+        /* Sections */
+        section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: var(--card-shadow);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        section h2 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        section h2 .icon {
+            background: var(--secondary-color);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        section h3 {
+            color: var(--secondary-color);
+            margin: 25px 0 15px 0;
+            font-size: 1.3rem;
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: var(--light-bg);
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 4px solid var(--secondary-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .card h4 {
+            color: var(--primary-color);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h4 .emoji {
+            font-size: 1.5rem;
+        }
+
+        .card p, .card ul {
+            color: #555;
+        }
+
+        .card ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .card ul li {
+            margin-bottom: 8px;
+        }
+
+        /* Steps */
+        .steps {
+            counter-reset: step-counter;
+        }
+
+        .step {
+            position: relative;
+            padding: 25px 25px 25px 80px;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, var(--light-bg), white);
+            border-radius: 15px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .step:hover {
+            border-color: var(--secondary-color);
+            box-shadow: 0 5px 20px rgba(41, 128, 185, 0.15);
+        }
+
+        .step::before {
+            counter-increment: step-counter;
+            content: counter(step-counter);
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .step h4 {
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .step p {
+            color: #555;
+        }
+
+        /* Method Cards */
+        .method-card {
+            background: linear-gradient(145deg, #ffffff, #f0f4f8);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 25px 0;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .method-card.unitario {
+            border-color: var(--success-color);
+        }
+
+        .method-card.massa {
+            border-color: var(--warning-color);
+        }
+
+        .method-card .method-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .method-card .method-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .method-card.unitario .method-badge {
+            background: #d5f5e3;
+            color: var(--success-color);
+        }
+
+        .method-card.massa .method-badge {
+            background: #fdebd0;
+            color: #d68910;
+        }
+
+        .method-card .recommendation {
+            display: inline-block;
+            background: var(--light-bg);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .method-card .recommendation strong {
+            color: var(--primary-color);
+        }
+
+        /* Alert Boxes */
+        .alert {
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .alert-icon {
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+
+        .alert-warning {
+            background: linear-gradient(to right, #fff3cd, #fffbf0);
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .alert-danger {
+            background: linear-gradient(to right, #f8d7da, #fff5f5);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .alert-info {
+            background: linear-gradient(to right, #d1ecf1, #f0fafc);
+            border-left: 4px solid #17a2b8;
+        }
+
+        .alert-success {
+            background: linear-gradient(to right, #d4edda, #f0fff4);
+            border-left: 4px solid var(--success-color);
+        }
+
+        .alert h4 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover td {
+            background: var(--light-bg);
+        }
+
+        /* Checklist */
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+
+        .checklist li {
+            padding: 12px 15px 12px 45px;
+            position: relative;
+            background: var(--light-bg);
+            margin-bottom: 10px;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .checklist li:hover {
+            background: #e8f4f8;
+        }
+
+        .checklist li::before {
+            content: "✓";
+            position: absolute;
+            left: 15px;
+            color: var(--success-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Process Flow */
+        .process-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 30px 0;
+            padding: 20px;
+            background: var(--light-bg);
+            border-radius: 15px;
+        }
+
+        .flow-item {
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .flow-item .flow-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .flow-item p {
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .flow-arrow {
+            font-size: 2rem;
+            color: var(--secondary-color);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            border-radius: 30px 30px 0 0;
+            margin-top: 40px;
+        }
+
+        footer p {
+            opacity: 0.9;
+        }
+
+        .confidential-badge {
+            display: inline-block;
+            background: var(--accent-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* Tooltips */
+        .tooltip {
+            position: relative;
+            cursor: help;
+            border-bottom: 2px dotted var(--secondary-color);
+        }
+
+        .tooltip::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+            bottom: 120%;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .desktop-nav {
+                display: none;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .container {
+                padding-left: 20px;
+            }
+
+            header {
+                margin-left: 0;
+            }
+
+            footer {
+                margin-left: 0;
+            }
+        }
+
+        @media (min-width: 993px) {
+            .mobile-navbar {
+                display: none;
+            }
+            
+            body {
+                padding-top: 20px;
+            }
+
+            header {
+                margin-top: 0;
+            }
+
+            footer {
+                margin-left: 260px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.6rem;
+            }
+
+            header .subtitle {
+                font-size: 1rem;
+            }
+
+            header .version-info {
+                gap: 10px;
+            }
+
+            header .version-info span {
+                font-size: 0.8rem;
+                padding: 6px 12px;
+            }
+
+            .step {
+                padding-left: 65px;
+            }
+
+            .step::before {
+                width: 38px;
+                height: 38px;
+                font-size: 1rem;
+                left: 15px;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+
+            .process-flow {
+                flex-direction: column;
+            }
+
+            section {
+                padding: 20px 15px;
+                border-radius: 15px;
+            }
+
+            section h2 {
+                font-size: 1.2rem;
+                flex-wrap: wrap;
+            }
+
+            section h2 .icon {
+                width: 38px;
+                height: 38px;
+                font-size: 1.1rem;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .method-card {
+                padding: 20px 15px;
+            }
+
+            .method-card .method-header {
+                flex-wrap: wrap;
+            }
+
+            .video-btn {
+                width: 100%;
+                justify-content: center;
+                padding: 15px 25px;
+            }
+
+            .video-btn-container {
+                padding: 15px;
+            }
+
+            .modal-content {
+                max-height: 85vh;
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .modal-header {
+                padding: 15px 20px;
+            }
+
+            .modal-header h3 {
+                font-size: 1rem;
+            }
+
+            .video-info {
+                padding: 15px 20px;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 10px 8px;
+            }
+
+            .alert {
+                padding: 15px;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .checklist li {
+                padding: 10px 10px 10px 40px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.4rem;
+            }
+
+            header {
+                padding: 30px 15px;
+                border-radius: 0 0 20px 20px;
+            }
+
+            .container {
+                padding: 15px 10px;
+            }
+
+            .video-btn {
+                font-size: 0.9rem;
+                padding: 12px 20px;
+            }
+
+            .video-btn .play-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .mobile-navbar,
+            .desktop-nav,
+            .video-btn-container,
+            .modal-overlay {
+                display: none !important;
+            }
+
+            body {
+                padding-top: 0;
+            }
+
+            section {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Navigation Bar -->
+    <div class="mobile-navbar">
+        <div class="logo">
+            <span>📋</span>
+            <span>Cara Crachá</span>
+        </div>
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="menuOverlay"></div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="menu-header">
+            <h3>📍 Menu de Navegação</h3>
+        </div>
+        <ul>
+            <li><a href="#objetivo">🎯 Objetivo</a></li>
+            <li><a href="#pre-requisitos">🛠️ Pré-Requisitos</a></li>
+            <li><a href="#preparacao">⚙️ Preparação</a></li>
+            <li><a href="#metodo1">1️⃣ Vinculação Unitária</a></li>
+            <li><a href="#metodo2">2️⃣ Vinculação em Massa</a></li>
+            <li><a href="#seguranca">⚠️ Segurança</a></li>
+            <li><a href="#comparativo">📊 Comparativo</a></li>
+            <li><a href="#glossario">📚 Glossário</a></li>
+        </ul>
+        <div class="video-section">
+            <h4>🎬 Vídeos Tutoriais</h4>
+            <button class="video-btn-small" onclick="openVideoModal('unitario')">
+                <span>▶️</span> Vinculação Unitária
+            </button>
+            <button class="video-btn-small" onclick="openVideoModal('massa')">
+                <span>▶️</span> Vinculação em Massa
+            </button>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div class="modal-overlay" id="videoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><span>🎬</span> <span id="modalTitle">Vídeo Tutorial</span></h3>
+                <button class="modal-close" onclick="closeVideoModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="video-container">
+                    <iframe id="videoFrame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                </div>
+                <div class="video-info">
+                    <p id="videoDescription">Assista ao vídeo tutorial para entender melhor o processo de vinculação.</p>
+                    <a href="https://drive.google.com/drive/folders/19NnkmWGAmQa4uKSwpU2HKf_s0i9KaE_j" target="_blank" class="external-link">
+                        <span>📂</span> Abrir pasta de vídeos no Google Drive
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Zoom Modal -->
+    <div class="image-modal-overlay" id="imageModal" onclick="closeImageModal()">
+        <div class="image-modal-content" onclick="event.stopPropagation()">
+            <button class="image-modal-close" onclick="closeImageModal()">&times;</button>
+            <img id="zoomedImage" src="" alt="Imagem ampliada">
+            <p class="image-modal-caption" id="imageCaption"></p>
+        </div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <h3>📋 Cara Crachá</h3>
+            <span>iTAG Alert 2.0</span>
+        </div>
+
+        <div class="sidebar-nav">
+            <h4>📍 Navegação</h4>
+            <ul>
+                <li><a href="#objetivo" class="sidebar-link">🎯 Objetivo</a></li>
+                <li><a href="#pre-requisitos" class="sidebar-link">🛠️ Pré-Requisitos</a></li>
+                <li><a href="#preparacao" class="sidebar-link">⚙️ Preparação</a></li>
+                <li><a href="#metodo1" class="sidebar-link">1️⃣ Vinculação Unitária</a></li>
+                <li><a href="#metodo2" class="sidebar-link">2️⃣ Vinculação em Massa</a></li>
+                <li><a href="#seguranca" class="sidebar-link">⚠️ Segurança</a></li>
+                <li><a href="#comparativo" class="sidebar-link">📊 Comparativo</a></li>
+                <li><a href="#glossario" class="sidebar-link">📚 Glossário</a></li>
+            </ul>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-video-section">
+                <h4>🎬 Vídeos Tutoriais</h4>
+                <button class="video-btn-sidebar" onclick="openVideoModal('unitario')">
+                    <span>▶️</span> Vinculação Unitária
+                </button>
+                <button class="video-btn-sidebar" onclick="openVideoModal('massa')">
+                    <span>▶️</span> Vinculação em Massa
+                </button>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <p>Versão 1.0 | 16.03.2026</p>
+            <p>iTAG Tecnologia</p>
+        </div>
+    </aside>
+
+    <header>
+        <span class="confidential-badge">🔒 CONFIDENCIAL</span>
+        <h1>📋 Manual Cara Crachá</h1>
+        <p class="subtitle">Vinculação de Produtos RFID - iTAG Alert 2.0</p>
+        <div class="version-info">
+            <span>📌 Versão 1.0</span>
+            <span>📅 16.03.2026</span>
+            <span>🏢 iTAG Tecnologia</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- OBJETIVO -->
+        <section id="objetivo">
+            <h2><span class="icon">🎯</span> Objetivo do Processo</h2>
+            <div class="alert alert-info">
+                <span class="alert-icon">💡</span>
+                <div>
+                    <h4>Para que serve o Cara Crachá?</h4>
+                    <p><strong>Padronizar o processo de vinculação</strong> entre o produto físico e a etiqueta RFID, garantindo que as informações de <strong>Cor</strong>, <strong>Tamanho</strong> e <strong>Referência</strong> gravadas no chip correspondam exatamente ao item físico.</p>
+                </div>
+            </div>
+
+            <div class="process-flow">
+                <div class="flow-item">
+                    <div class="flow-icon">📦</div>
+                    <p><strong>Produto Físico</strong><br>Peça com características</p>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-item">
+                    <div class="flow-icon">🏷️</div>
+                    <p><strong>Etiqueta RFID</strong><br>Chip com dados</p>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-item">
+                    <div class="flow-icon">🔗</div>
+                    <p><strong>Vinculação</strong><br>Associação única</p>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-item">
+                    <div class="flow-icon">✅</div>
+                    <p><strong>Validação</strong><br>Cara = Crachá</p>
+                </div>
+            </div>
+
+            <div class="alert alert-success">
+                <span class="alert-icon">🎯</span>
+                <div>
+                    <h4>Conceito "Cara Crachá"</h4>
+                    <p>O nome vem da ideia de que a <strong>etiqueta (crachá)</strong> deve sempre corresponder exatamente ao <strong>produto (cara)</strong>. Assim como um crachá identifica uma pessoa, a etiqueta RFID identifica o produto de forma única e precisa.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRÉ-REQUISITOS -->
+        <section id="pre-requisitos">
+            <h2><span class="icon">🛠️</span> Pré-Requisitos e Ferramentas</h2>
+            
+            <div class="card-grid">
+                <div class="card">
+                    <h4><span class="emoji">📊</span> Base de Dados</h4>
+                    <p>Planilha de produtos contendo as colunas obrigatórias:</p>
+                    <ul>
+                        <li><strong>Referência</strong> - Código do produto</li>
+                        <li><strong>Descrição</strong> - Nome do produto</li>
+                        <li><strong>Cor</strong> - Cor do item</li>
+                        <li><strong>Tamanho</strong> - Tamanho do item</li>
+                        <li><strong>EAN13</strong> - Código de barras</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4><span class="emoji">💻</span> Softwares Necessários</h4>
+                    <ul>
+                        <li><strong>iTAG Alert</strong> - Para importação da planilha de produtos</li>
+                        <li><strong>App Monitor</strong> - Instalado no coletor de dados</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4><span class="emoji">📱</span> Hardware</h4>
+                    <ul>
+                        <li><strong>Coletor de dados manual</strong> - Dispositivo para leitura RFID e código de barras</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4><span class="emoji">🏷️</span> Insumos</h4>
+                    <ul>
+                        <li><strong>Etiquetas RFID</strong> - Tags para serem vinculadas aos produtos</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>📋 Estrutura da Planilha de Produtos</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Referência</th>
+                            <th>Descrição</th>
+                            <th>Cor</th>
+                            <th>Tamanho</th>
+                            <th>EAN13</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>REF001</td>
+                            <td>Camiseta Básica</td>
+                            <td>Azul</td>
+                            <td>M</td>
+                            <td>7891234567890</td>
+                        </tr>
+                        <tr>
+                            <td>REF002</td>
+                            <td>Calça Jeans</td>
+                            <td>Preto</td>
+                            <td>42</td>
+                            <td>7891234567891</td>
+                        </tr>
+                        <tr>
+                            <td>REF003</td>
+                            <td>Vestido Floral</td>
+                            <td>Vermelho</td>
+                            <td>P</td>
+                            <td>7891234567892</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- PREPARAÇÃO -->
+        <section id="preparacao">
+            <h2><span class="icon">⚙️</span> Preparação Inicial</h2>
+            
+            <div class="steps">
+                <div class="step">
+                    <h4>Upload da Planilha</h4>
+                    <p>Realize o upload da planilha de produtos no software <strong>iTAG Alert</strong> na tela <span class="tooltip" data-tip="Tela específica para importação de produtos">PRODUTO IPRINT ITEM IMPRESSÃO</span>.</p>
+                </div>
+            </div>
+
+            <div class="alert alert-warning">
+                <span class="alert-icon">⚠️</span>
+                <div>
+                    <h4>Importante!</h4>
+                    <p>Certifique-se de que a planilha está corretamente formatada com todas as colunas obrigatórias antes de realizar o upload. Dados incorretos podem causar problemas na vinculação.</p>
+                </div>
+            </div>
+
+            <!-- Screenshot iTAG Alert -->
+            <div class="screenshot-container">
+                <h3>📸 Tela do iTAG Alert 2.0</h3>
+                <div class="screenshot-wrapper desktop-frame">
+                    <img src="https://i.postimg.cc/J72N5YMT/Whats-App-Image-2026-03-16-at-09-47-29.jpg" alt="Tela iTAG Alert 2.0 - Upload de Planilha" onclick="openImageModal(this.src, 'PRODUTO IPRINT ITEM IMPRESSÃO - Tela para upload da planilha de produtos')">
+                    <span class="zoom-hint">🔍 Clique para ampliar</span>
+                </div>
+                <p class="screenshot-caption"><strong>PRODUTO IPRINT ITEM IMPRESSÃO</strong> - Tela para upload da planilha de produtos</p>
+            </div>
+        </section>
+
+        <!-- MÉTODO 1 -->
+        <section id="metodo1">
+            <h2><span class="icon">1️⃣</span> Método 1: Vinculação Unitária</h2>
+            
+            <div class="method-card unitario">
+                <div class="method-header">
+                    <span class="method-badge">✨ UNITÁRIO</span>
+                    <h3 style="margin: 0;">Vinculação de Peça Individual</h3>
+                </div>
+                
+                <p class="recommendation">
+                    <strong>📌 Indicado para:</strong> Peças unitárias ou quando é necessário vincular produtos um a um com precisão máxima.
+                </p>
+
+                <!-- Screenshot App Monitor - Unitário -->
+                <div class="screenshot-container">
+                    <div class="screenshot-wrapper phone-frame">
+                        <img src="https://i.postimg.cc/HWhw9vdN/Whats-App-Image-2026-03-16-at-09-46-56.jpg" alt="App Monitor - Vínculo Etiqueta Coringa" onclick="openImageModal(this.src, 'App Monitor - Tela Vínculo etiqueta coringa')">
+                        <span class="zoom-hint">🔍 Clique para ampliar</span>
+                    </div>
+                    <p class="screenshot-caption"><strong>App Monitor</strong> - Tela "Vínculo etiqueta coringa"</p>
+                </div>
+
+                <div class="steps">
+                    <div class="step">
+                        <h4>Acessar Função no App Monitor</h4>
+                        <p>Abra a opção de leitura <strong>"Vínculo etiqueta coringa"</strong> no App Monitor.</p>
+                    </div>
+                    <div class="step">
+                        <h4>Ler Código de Barras do Produto</h4>
+                        <p>Clicando no <strong>ícone de barra</strong>, utilize a câmera do coletor para ler o código de barras <strong>(EAN13)</strong> da peça física.</p>
+                    </div>
+                    <div class="step">
+                        <h4>Verificar Informações</h4>
+                        <p>O aplicativo exibirá na tela as informações do produto identificado. <strong>Confira se os dados correspondem ao produto físico.</strong></p>
+                    </div>
+                    <div class="step">
+                        <h4>Ler Código EPC da Etiqueta RFID</h4>
+                        <p>Clicando no ícone de barra da opção <strong>EPC</strong>, aproxime o coletor e faça a leitura do código de barras do EPC impresso na etiqueta RFID.</p>
+                    </div>
+                    <div class="step">
+                        <h4>Confirmação do Vínculo</h4>
+                        <p>O sistema confirmará o <strong>vínculo individual</strong> entre aquele produto e aquela etiqueta específica.</p>
+                    </div>
+                </div>
+
+                <div class="alert alert-success">
+                    <span class="alert-icon">✅</span>
+                    <div>
+                        <h4>Vínculo Concluído!</h4>
+                        <p>Ao finalizar, o produto estará permanentemente associado à etiqueta RFID lida.</p>
+                    </div>
+                </div>
+
+                <!-- Video Button -->
+                <div class="video-btn-container">
+                    <p>📹 Prefere aprender assistindo? Veja o vídeo demonstrativo:</p>
+                    <button class="video-btn" onclick="openVideoModal('unitario')">
+                        <span class="play-icon">▶</span>
+                        <span>Assistir Vídeo - Vinculação Unitária</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MÉTODO 2 -->
+        <section id="metodo2">
+            <h2><span class="icon">2️⃣</span> Método 2: Vinculação em Massa</h2>
+            
+            <div class="method-card massa">
+                <div class="method-header">
+                    <span class="method-badge">⚡ EM MASSA</span>
+                    <h3 style="margin: 0;">Vinculação de Múltiplas Peças</h3>
+                </div>
+                
+                <p class="recommendation">
+                    <strong>📌 Indicado para:</strong> Grandes volumes de uma mesma referência, cor e tamanho. Ideal para processar lotes inteiros de produtos idênticos.
+                </p>
+
+                <!-- Screenshot App Monitor - Em Massa -->
+                <div class="screenshot-container">
+                    <div class="screenshot-wrapper phone-frame">
+                        <img src="https://i.postimg.cc/VsVqWZmV/Whats-App-Image-2026-03-16-at-09-47-04.jpg" alt="App Monitor - Vincular produto EPCs em OP" onclick="openImageModal(this.src, 'App Monitor - Tela Vincular produto EPCs em OP')">
+                        <span class="zoom-hint">🔍 Clique para ampliar</span>
+                    </div>
+                    <p class="screenshot-caption"><strong>App Monitor</strong> - Tela "Vincular produto EPCs em OP"</p>
+                </div>
+
+                <div class="alert alert-danger">
+                    <span class="alert-icon">🔴</span>
+                    <div>
+                        <h4>ATENÇÃO CRÍTICA - Ajuste de Potência!</h4>
+                        <p>Antes de iniciar, <strong>reduza a potência de leitura do coletor para um nível baixo</strong>. Isso evita a leitura acidental de etiquetas que não pertencem ao EAN atual, prevenindo vínculos incorretos.</p>
+                    </div>
+                </div>
+
+                <div class="steps">
+                    <div class="step">
+                        <h4>Ajustar Potência do Coletor</h4>
+                        <p><strong>PRIMEIRO:</strong> Reduza a potência de leitura do coletor para um nível baixo, evitando leituras indesejadas de etiquetas próximas.</p>
+                    </div>
+                    <div class="step">
+                        <h4>Acessar Função no App Monitor</h4>
+                        <p>Acesse a tela de leitura <strong>"Vincular produto EPCs em OP"</strong> no App Monitor.</p>
+                    </div>
+                    <div class="step">
+                        <h4>Ler Todas as Etiquetas RFID</h4>
+                        <p>Realize a leitura de <strong>todas as etiquetas RFID</strong> que serão vinculadas ao EAN. As etiquetas ficarão armazenadas temporariamente.</p>
+                    </div>
+                    <div class="step">
+                        <h4>Ler EAN ou Referência</h4>
+                        <p>Após a leitura das etiquetas, utilize a câmera para ler o <strong>EAN ou a Referência</strong> de um dos produtos com o EAN desejado.</p>
+                    </div>
+                    <div class="step">
+                        <h4>Selecionar Produto</h4>
+                        <p>Selecione no menu do aplicativo o <strong>produto correspondente</strong>, confirmando a cor e o tamanho corretos.</p>
+                    </div>
+                    <div class="step">
+                        <h4>Confirmação em Massa</h4>
+                        <p>O sistema vinculará <strong>imediatamente todas as etiquetas lidas</strong> ao produto selecionado de uma só vez.</p>
+                    </div>
+                </div>
+
+                <div class="alert alert-success">
+                    <span class="alert-icon">🚀</span>
+                    <div>
+                        <h4>Vinculação em Massa Concluída!</h4>
+                        <p>Todas as etiquetas lidas agora estão associadas ao produto selecionado. Muito mais rápido que vincular uma a uma!</p>
+                    </div>
+                </div>
+
+                <!-- Video Button -->
+                <div class="video-btn-container">
+                    <p>📹 Prefere aprender assistindo? Veja o vídeo demonstrativo:</p>
+                    <button class="video-btn" onclick="openVideoModal('massa')">
+                        <span class="play-icon">▶</span>
+                        <span>Assistir Vídeo - Vinculação em Massa</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEGURANÇA -->
+        <section id="seguranca">
+            <h2><span class="icon">⚠️</span> Regras de Segurança e Divergência</h2>
+            
+            <div class="card-grid">
+                <div class="card">
+                    <h4><span class="emoji">📡</span> Atenção à Potência</h4>
+                    <p>No <strong>modo em massa</strong>, a leitura é aberta. Se a potência estiver alta, o coletor pode ler etiquetas de caixas próximas, gerando <strong>vínculos errados</strong>.</p>
+                    <div class="alert alert-warning" style="margin-top: 15px; margin-bottom: 0;">
+                        <span class="alert-icon">💡</span>
+                        <div>
+                            <p><strong>Dica:</strong> Sempre trabalhe com potência baixa no modo em massa!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h4><span class="emoji">👁️</span> Validação Visual</h4>
+                    <p>Sempre confirme se o <strong>tamanho</strong> e a <strong>cor</strong> na tela do coletor "batem" com a peça física antes de finalizar o vínculo.</p>
+                    <div class="alert alert-info" style="margin-top: 15px; margin-bottom: 0;">
+                        <span class="alert-icon">📋</span>
+                        <div>
+                            <p>Este é o conceito <strong>"Cara Crachá"</strong> - o produto deve corresponder à etiqueta!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h4><span class="emoji">❌</span> Tratamento de Divergência</h4>
+                    <p>Caso o EAN lido <strong>não conste na base</strong>, significa que há uma divergência de dados.</p>
+                    <div class="alert alert-danger" style="margin-top: 15px; margin-bottom: 0;">
+                        <span class="alert-icon">🔧</span>
+                        <div>
+                            <p><strong>Solução:</strong> Verifique a planilha original e refaça a importação no iTAG Alert.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3>📋 Checklist de Validação</h3>
+            <ul class="checklist">
+                <li>Potência do coletor ajustada para o modo de trabalho (baixa para massa, normal para unitário)</li>
+                <li>Planilha de produtos importada corretamente no iTAG Alert</li>
+                <li>Cor do produto físico corresponde à informação na tela</li>
+                <li>Tamanho do produto físico corresponde à informação na tela</li>
+                <li>Referência do produto está correta</li>
+                <li>EAN13 foi lido sem erros</li>
+                <li>Etiqueta RFID está em bom estado e foi lida corretamente</li>
+                <li>Ambiente de trabalho livre de etiquetas soltas que possam causar leituras indesejadas</li>
+            </ul>
+        </section>
+
+        <!-- RESUMO COMPARATIVO -->
+        <section id="comparativo">
+            <h2><span class="icon">📊</span> Comparativo dos Métodos</h2>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Característica</th>
+                            <th>🎯 Método Unitário</th>
+                            <th>⚡ Método em Massa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Velocidade</strong></td>
+                            <td>Mais lento (um por um)</td>
+                            <td>Muito rápido (várias de uma vez)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Precisão</strong></td>
+                            <td>Máxima precisão individual</td>
+                            <td>Alta (requer atenção à potência)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Indicação</strong></td>
+                            <td>Peças únicas ou variadas</td>
+                            <td>Lotes de produtos idênticos</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Potência</strong></td>
+                            <td>Normal</td>
+                            <td>Baixa (obrigatório)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tela no App</strong></td>
+                            <td>Vínculo etiqueta coringa</td>
+                            <td>Vincular produto EPCs em OP</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Risco de erro</strong></td>
+                            <td>Baixo</td>
+                            <td>Médio (se potência alta)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- GLOSSÁRIO -->
+        <section id="glossario">
+            <h2><span class="icon">📚</span> Glossário de Termos</h2>
+            
+            <div class="card-grid">
+                <div class="card">
+                    <h4><span class="emoji">🏷️</span> RFID</h4>
+                    <p><strong>Radio-Frequency Identification</strong> - Tecnologia de identificação por radiofrequência que permite a leitura de etiquetas sem contato direto.</p>
+                </div>
+                <div class="card">
+                    <h4><span class="emoji">📊</span> EAN13</h4>
+                    <p><strong>European Article Number</strong> - Código de barras padrão de 13 dígitos usado mundialmente para identificação de produtos.</p>
+                </div>
+                <div class="card">
+                    <h4><span class="emoji">🔢</span> EPC</h4>
+                    <p><strong>Electronic Product Code</strong> - Código eletrônico único gravado na etiqueta RFID que identifica cada item individualmente.</p>
+                </div>
+                <div class="card">
+                    <h4><span class="emoji">📱</span> Coletor</h4>
+                    <p>Dispositivo móvel equipado com leitor RFID e câmera para leitura de códigos de barras, usado nas operações de vinculação.</p>
+                </div>
+                <div class="card">
+                    <h4><span class="emoji">🔗</span> Vinculação</h4>
+                    <p>Processo de associar permanentemente uma etiqueta RFID a um produto específico, criando um vínculo único no sistema.</p>
+                </div>
+                <div class="card">
+                    <h4><span class="emoji">📡</span> Potência</h4>
+                    <p>Intensidade do sinal RFID emitido pelo coletor. Potência alta = maior alcance de leitura; Potência baixa = leitura mais precisa e localizada.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <span class="confidential-badge">🔒 DOCUMENTO CONFIDENCIAL</span>
+        <h3>iTAG Tecnologia</h3>
+        <p>Manual Cara Crachá - iTAG Alert 2.0</p>
+        <p style="margin-top: 10px; opacity: 0.7;">Versão 1.0 | 16.03.2026 | Apresentado por: Ygor | Solicitante: iTAG</p>
+    </footer>
+
+    <script>
+        // Video configuration - Links do Google Drive
+        const videoConfig = {
+            unitario: {
+                title: 'Vinculação Unitária - Tutorial',
+                description: 'Aprenda passo a passo como realizar a vinculação unitária de produtos com etiquetas RFID usando o método "Vínculo etiqueta coringa".',
+                // Embed URL para Google Drive - Vídeo de demonstração
+                embedUrl: 'https://drive.google.com/file/d/1FdR77CkhaNocNPKmmWo7Fe730V6e0gcq/preview'
+            },
+            massa: {
+                title: 'Vinculação em Massa - Tutorial',
+                description: 'Veja como vincular múltiplas etiquetas RFID de uma só vez usando o método "Vincular produto EPCs em OP".',
+                embedUrl: 'https://drive.google.com/file/d/1FdR77CkhaNocNPKmmWo7Fe730V6e0gcq/preview'
+            }
+        };
+
+        // Mobile Menu Toggle
+        const hamburger = document.getElementById('hamburger');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const menuOverlay = document.getElementById('menuOverlay');
+
+        function toggleMenu() {
+            hamburger.classList.toggle('active');
+            mobileMenu.classList.toggle('active');
+            menuOverlay.classList.toggle('active');
+            document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : '';
+        }
+
+        hamburger.addEventListener('click', toggleMenu);
+        menuOverlay.addEventListener('click', toggleMenu);
+
+        // Close menu when clicking a link
+        document.querySelectorAll('.mobile-menu a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                toggleMenu();
+                
+                setTimeout(() => {
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        const navbarHeight = 70;
+                        const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - navbarHeight;
+                        window.scrollTo({
+                            top: targetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                }, 300);
+            });
+        });
+
+        // Video Modal Functions
+        function openVideoModal(videoType) {
+            const modal = document.getElementById('videoModal');
+            const videoFrame = document.getElementById('videoFrame');
+            const modalTitle = document.getElementById('modalTitle');
+            const videoDescription = document.getElementById('videoDescription');
+            
+            const config = videoConfig[videoType];
+            
+            if (config) {
+                modalTitle.textContent = config.title;
+                videoDescription.textContent = config.description;
+                videoFrame.src = config.embedUrl;
+            }
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Close mobile menu if open
+            if (mobileMenu.classList.contains('active')) {
+                toggleMenu();
+            }
+        }
+
+        function closeVideoModal() {
+            const modal = document.getElementById('videoModal');
+            const videoFrame = document.getElementById('videoFrame');
+            
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            
+            // Stop video playback
+            videoFrame.src = '';
+        }
+
+        // Image Modal Functions
+        function openImageModal(imageSrc, caption) {
+            const modal = document.getElementById('imageModal');
+            const zoomedImage = document.getElementById('zoomedImage');
+            const imageCaption = document.getElementById('imageCaption');
+            
+            zoomedImage.src = imageSrc;
+            imageCaption.textContent = caption || '';
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImageModal() {
+            const modal = document.getElementById('imageModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('videoModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeVideoModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeVideoModal();
+                closeImageModal();
+                if (mobileMenu.classList.contains('active')) {
+                    toggleMenu();
+                }
+            }
+        });
+
+        // Smooth scroll for desktop navigation
+        document.querySelectorAll('.desktop-nav a').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    const navbarHeight = window.innerWidth <= 992 ? 70 : 0;
+                    const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - navbarHeight - 90;
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Smooth scroll for sidebar navigation
+        document.querySelectorAll('.sidebar-link').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - 30;
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Add animation on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Highlight active section in mobile menu and sidebar
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.mobile-menu a');
+        const sidebarLinks = document.querySelectorAll('.sidebar-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 150) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            // Highlight mobile menu
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Highlight sidebar
+            sidebarLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
